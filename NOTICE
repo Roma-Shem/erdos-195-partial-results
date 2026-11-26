@@ -1,0 +1,13 @@
+Erdős #195: two Lean-verified partial results
+
+This repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+lean/verify196/header.lean contains the definitions List.IsAPOfLengthWith,
+List.IsAPOfLength and HasMonotoneAP, and two lemma blocks with their proofs, copied
+verbatim from FormalConjecturesForMathlib/Combinatorics/AP/Basic.lean in
+google-deepmind/formal-conjectures (commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53):
+  Copyright 2025 The Formal Conjectures Authors.
+  Licensed under the Apache License, Version 2.0.
+
+The Kohlmeyer–Kruer proof of Erdős #196 (github.com/lkruer/conjectures) is NOT included.
+lean/verify196/assemble.py downloads it from its original location.

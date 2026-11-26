@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+*.log
+lean/verify196/Verify196_standalone.lean
+.lake/
