@@ -1,6 +1,8 @@
-import ThmA.Sym
+import ThmA.SymK
 
-/-! Audit of Theorem A′: exact statement and axioms. -/
+/-! Audit of Theorems A′ and A″: exact statements and axioms. -/
 
 #check @thmA_sym
 #print axioms thmA_sym
+#check @thmA_symK
+#print axioms thmA_symK

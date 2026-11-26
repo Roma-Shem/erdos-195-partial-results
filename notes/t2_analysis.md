@@ -195,3 +195,49 @@ reversals of unbounded excess. This is where any construction gets stuck:
   other shapes can be avoided together. So any proof that the answer is 4 must use T2
   progressions. A listing with no monotone 4-AP at all must satisfy the T2 rule above,
   together with closure for light and dark triples.
+
+## 10. Theorem A″ and the structure of the last shape (session 5, continued)
+**Theorem A″ (Lean-verified, `fc/ThmA/SymK.lean`; audit `ThmA/AuditSym.lean`).** For every K
+there is a listing of ℤ in which every monotone 4-AP has exactly two negative terms and
+**all four terms have absolute value > K**. Axioms: [propext, Classical.choice, Quot.sound].
+
+*Proof.* Run the Theorem A′ construction starting from the block [−(K+1), K] sorted by a
+binary order, instead of from the empty list. `Sym.lean` now builds the list from any
+admissible start P₀.
+- The block is admissible (`symGood_start`). It has no monotone 3-term AP at all
+  (`binary_no_three`), so both closures hold vacuously. Compatibility holds with the flipped
+  preference. The mirror image is again binary-ordered, because x ↦ −1−x flips every binary
+  digit (`bit_refl`).
+- Suppose a monotone 4-AP (a, b, c, d) has a middle term in the block. If c is in the block,
+  then a, b, c sit in the block in index order: a monotone 3-AP, impossible. If b is in the
+  block, so is a. By Theorem A′ the middles have opposite signs, which puts c in [−K, K]. Now
+  the first case applies. The outer terms are larger in absolute value than the middles.
+
+*Comparison.* Thompson (arXiv:2609.13350) proves that for every finite A ⊂ ℤ there is a
+listing with no 4-AP in occurrence order whose first term lies in A. Taking K ≥ max |A|,
+Theorem A″ implies this main statement (not his refinement about the first entries
+0, 1, 3, …, 2^(n−1)−1), and adds the exact-two-negatives structure.
+
+### The last shape in symmetric coordinates
+Use v(x) = x for x ≥ 0 and v(x) = −1−x for x < 0, so that both halves become lists L₊, L₋ of
+ℕ₀. Write R(x, y) for "2x+y+1 is listed before x in x's own half" (a *far reversal* at x with
+gap y). For x in one half and y in the other, these are all the cross-sign rules (from T1,
+T3, T2):
+- (A) x ≺ 2x+y+1 ≺ 3x+2y+2 (in x's half) ⇒ x comes before the opposite element y;
+- (B) 3x+2y+2 ≺ 2x+y+1 ≺ x ⇒ the opposite element y comes before x;
+- (C) R(x, y) and not R(y, x) ⇒ the opposite element y comes before x.
+So **an element with a far reversal of gap y must come after the opposite element y**,
+unless the opposite element has the matching reversal of gap x (a *mutual rescue*). A mutually
+rescued T2 progression has both outer terms listed before the middle ones, so it is never
+monotone, whatever the merge.
+
+Theorem C applies to both halves, so both have far reversals of unbounded gap. Two heuristic
+consequences (not proofs):
+- Without mutual rescues, each half's reversal gaps must already be covered by the other
+  half. If both halves grow at a balanced rate, that keeps the merged list's lag ratio near 3.
+  Lopez et al.'s SAT result (lag ratio ≤ 9/2 is impossible for listings of ℤ) then rules this
+  out. So a listing of ℤ with no monotone 4-AP probably needs mutual rescues on a large scale,
+  or very unbalanced growth.
+- In the Theorem A′ construction, the preferences at non-branching nodes are forced by
+  compatibility. So the order of t and 2t+s inside a block is not free, and the rule fails
+  (example (−7, −2, 3, 8)).

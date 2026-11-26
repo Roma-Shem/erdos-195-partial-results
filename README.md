@@ -39,6 +39,29 @@ extension step on the list (a block of nonnegatives) and on its mirror image (a 
 negatives). Theorem A's single bound splits into a saturation bound and a weaker schedule.
 File: [`lean/ThmA/Sym.lean`](lean/ThmA/Sym.lean) (it builds on Theorem A's files).
 
+### Theorem A″: and all of its terms can be pushed outside any [−K, K]
+
+```lean
+theorem thmA_symK (K : ℕ) :
+    ∃ f : ℕ ≃ ℤ, ∀ i j k l : ℕ, i < j → j < k → k < l →
+      f i + f k = 2 * f j → f j + f l = 2 * f k →
+      ([f i, f j, f k, f l].filter (fun x => decide (x < 0))).length = 2 ∧
+        (K : ℤ) < |f i| ∧ (K : ℤ) < |f j| ∧ (K : ℤ) < |f k| ∧ (K : ℤ) < |f l|
+```
+
+For every K there is a listing of ℤ in which every monotone 4-AP has exactly two negative
+terms, and all four of its terms have absolute value greater than K.
+
+*Idea.* Start the Theorem A′ construction from the block [−(K+1), K] sorted by a binary order.
+A binary order contains no monotone 3-term AP, and its mirror image is again a binary order,
+because x ↦ −1−x flips every binary digit. A monotone 4-AP with a middle term in the block
+would put three of its terms inside the block in monotone order.
+
+This implies the main theorem of W. Thompson (arXiv:2609.13350): for every finite A ⊂ ℤ there
+is a listing with no 4-AP in occurrence order whose first term lies in A. (His refinement
+about the first entries 0, 1, 3, … is not covered.) File:
+[`lean/ThmA/SymK.lean`](lean/ThmA/SymK.lean).
+
 ### Theorem A: every monotone 4-AP can be forced to use at least two negative numbers
 
 ```lean
@@ -99,7 +122,7 @@ header and footer from this folder.
 
 ### Axioms
 
-`#print axioms` reports only `[propext, Classical.choice, Quot.sound]` for `thmA_sym`, `thmA`,
+`#print axioms` reports only `[propext, Classical.choice, Quot.sound]` for `thmA_symK`, `thmA_sym`, `thmA`,
 `thmA'`, `thmC_nat`, `thmC_int` and `erdos196_official_form`. The kernel search `LagC.search_ok` uses
 only `[propext, Quot.sound]`. No `sorry`, no `native_decide`. See
 [`lean/ThmA/Audit.lean`](lean/ThmA/Audit.lean) and [`lean/ThmA/AuditC.lean`](lean/ThmA/AuditC.lean).
@@ -152,7 +175,11 @@ X is a "reversal" in L₋ (a number of magnitude 2s+t > 2s listed before −s), 
 reversal in L₊. By Theorem C, both halves must have reversals of unbounded size. In the
 Theorem A′ listing, the reversals inside each block of negatives force some positive numbers
 too early. In the first 303 entries, exactly one monotone 4-AP survives: (−7, −2, 3, 8).
-See `notes/t2_analysis.md`, section 9.
+Theorem A″ shows that such progressions can be pushed to have all terms of absolute value > K,
+for any fixed K. In symmetric coordinates the rule says: a number listed after a much larger
+number of its own sign must come after a certain number of the other sign, unless the matching
+reversal also occurs on the other side (a "mutual rescue"). See `notes/t2_analysis.md`,
+sections 9 and 10.
 
 An earlier reduction (section 8) treats the case where the negative numbers are listed in
 order of size. There, "every monotone 4-AP has at least three negative terms" is equivalent to
@@ -170,7 +197,8 @@ Computer searches have found neither a contradiction nor such a listing.
 | path | contents |
 |---|---|
 | `lean/ThmA/Bits.lean`, `Main.lean` | Theorem A |
-| `lean/ThmA/Sym.lean` | Theorem A′ |
+| `lean/ThmA/Sym.lean` | Theorem A′ (the construction from any admissible start) |
+| `lean/ThmA/SymK.lean` | Theorem A″ |
 | `lean/ThmA/LagC.lean` | Theorem C |
 | `lean/ThmA/Audit.lean`, `AuditC.lean`, `AuditSym.lean` | exact statements and axiom audits |
 | `lean/verify196/` | #196 proof check (header, footer, download-and-assemble script) |
@@ -190,7 +218,8 @@ final statements. The session notes in `notes/` record the process, including de
 - B. S. Ho, arXiv:2609.12780 (Erdős #196)
 - Kohlmeyer–Kruer, #196 with a Lean proof: https://github.com/lkruer/conjectures
 - A. Lopez et al., draft on #195–#197: https://github.com/Alex-lop/erdos-195-197-paper
-- J. Geneson, arXiv:2608.12604; Thompson, arXiv:2609.13350
+- J. Geneson, arXiv:2608.12604
+- W. Thompson, *Avoiding four-term progressions from finitely many starts*, arXiv:2609.13350
 - Davis, Entringer, Graham, Simmons, *On permutations containing no long arithmetic
   progressions*, Acta Arith. 34 (1977)
 - Google DeepMind, Formal Conjectures: https://github.com/google-deepmind/formal-conjectures

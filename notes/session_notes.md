@@ -170,3 +170,7 @@ File: `experiments/t2_analysis.md`.
   negative terms (shape (−(2s+t), −s, t, 2t+s)). Alternates the Theorem A step on the list and
   its mirror x ↦ −1−x. `fc/ThmA/Sym.lean`, standard axioms. Details and the exact T2 merge
   condition: `experiments/t2_analysis.md` §9.
+- **Theorem A″ (new, Lean-verified):** for every K, a listing of ℤ whose monotone 4-APs have exactly
+  two negative terms and all terms of absolute value > K. Start the A′ construction from
+  [−(K+1), K] in a binary order. Implies Thompson's main theorem (arXiv:2609.13350).
+  `fc/ThmA/SymK.lean`. Notes: `experiments/t2_analysis.md` §10 (rules A/B/C, mutual rescue).

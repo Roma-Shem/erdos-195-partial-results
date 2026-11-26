@@ -281,7 +281,7 @@ lemma round_exists (P : List ℤ) (hP : SymGood P) (n : ℕ) :
   · exact List.mem_append_left _ (hF₁mem _ (Finset.mem_insert_self _ _))
   · exact hmemQ _ (Finset.mem_insert_self _ _)
 
-/-! ## The infinite list -/
+/-! ## The infinite list, started from any admissible prefix `P₀` -/
 
 noncomputable def nextStage (P : {Q : List ℤ // SymGood Q}) (n : ℕ) :
     {Q : List ℤ // SymGood Q} :=
@@ -293,19 +293,24 @@ lemma nextStage_spec (P : {Q : List ℤ // SymGood Q}) (n : ℕ) :
       refl n ∈ (nextStage P n).val :=
   (Classical.choose_spec (round_exists P.val P.property n)).2
 
+section Stages
+
+variable (P₀ : {Q : List ℤ // SymGood Q})
+
 noncomputable def stage : ℕ → {Q : List ℤ // SymGood Q}
-  | 0 => ⟨[], symGood_nil⟩
+  | 0 => P₀
   | n + 1 => nextStage (stage n) n
 
-lemma stage_prefix_succ (n : ℕ) : (stage n).val <+: (stage (n + 1)).val :=
-  (nextStage_spec (stage n) n).1
+lemma stage_prefix_succ (n : ℕ) : (stage P₀ n).val <+: (stage P₀ (n + 1)).val :=
+  (nextStage_spec (stage P₀ n) n).1
 
-lemma stage_mem_succ (n : ℕ) : (n : ℤ) ∈ (stage (n + 1)).val := (nextStage_spec (stage n) n).2.1
+lemma stage_mem_succ (n : ℕ) : (n : ℤ) ∈ (stage P₀ (n + 1)).val :=
+  (nextStage_spec (stage P₀ n) n).2.1
 
-lemma stage_refl_mem_succ (n : ℕ) : refl n ∈ (stage (n + 1)).val :=
-  (nextStage_spec (stage n) n).2.2
+lemma stage_refl_mem_succ (n : ℕ) : refl n ∈ (stage P₀ (n + 1)).val :=
+  (nextStage_spec (stage P₀ n) n).2.2
 
-lemma stage_prefix {m n : ℕ} (h : m ≤ n) : (stage m).val <+: (stage n).val := by
+lemma stage_prefix {m n : ℕ} (h : m ≤ n) : (stage P₀ m).val <+: (stage P₀ n).val := by
   induction n generalizing m with
   | zero =>
       have hm : m = 0 := by omega
@@ -313,106 +318,119 @@ lemma stage_prefix {m n : ℕ} (h : m ≤ n) : (stage m).val <+: (stage n).val :
       exact List.prefix_refl _
   | succ n ih =>
       by_cases hm : m ≤ n
-      · exact (ih hm).trans (stage_prefix_succ n)
+      · exact (ih hm).trans (stage_prefix_succ P₀ n)
       · have hm' : m = n + 1 := by omega
         subst m
         exact List.prefix_refl _
 
-lemma stage_contains {a n : ℕ} (h : a < n) : (a : ℤ) ∈ (stage n).val :=
-  (stage_prefix (Nat.succ_le_of_lt h)).subset (stage_mem_succ a)
+lemma stage_contains {a n : ℕ} (h : a < n) : (a : ℤ) ∈ (stage P₀ n).val :=
+  (stage_prefix P₀ (Nat.succ_le_of_lt h)).subset (stage_mem_succ P₀ a)
 
-lemma stage_length (n : ℕ) : n ≤ (stage n).val.length := by
+lemma stage_length (n : ℕ) : n ≤ (stage P₀ n).val.length := by
   classical
-  have hs : (Finset.range n).image (fun a : ℕ => (a : ℤ)) ⊆ (stage n).val.toFinset := by
+  have hs : (Finset.range n).image (fun a : ℕ => (a : ℤ)) ⊆ (stage P₀ n).val.toFinset := by
     intro x hx
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
-    exact List.mem_toFinset.mpr (stage_contains (Finset.mem_range.mp ha))
+    exact List.mem_toFinset.mpr (stage_contains P₀ (Finset.mem_range.mp ha))
   have hcard : ((Finset.range n).image (fun a : ℕ => (a : ℤ))).card = n := by
     rw [Finset.card_image_of_injective _ Nat.cast_injective, Finset.card_range]
   calc
     n = ((Finset.range n).image (fun a : ℕ => (a : ℤ))).card := hcard.symm
-    _ ≤ (stage n).val.toFinset.card := Finset.card_le_card hs
-    _ ≤ (stage n).val.length := List.toFinset_card_le _
+    _ ≤ (stage P₀ n).val.toFinset.card := Finset.card_le_card hs
+    _ ≤ (stage P₀ n).val.length := List.toFinset_card_le _
 
-lemma stage_index_bound (n : ℕ) : n < (stage (n + 1)).val.length :=
-  lt_of_lt_of_le (Nat.lt_succ_self n) (stage_length (n + 1))
+lemma stage_index_bound (n : ℕ) : n < (stage P₀ (n + 1)).val.length :=
+  lt_of_lt_of_le (Nat.lt_succ_self n) (stage_length P₀ (n + 1))
 
-noncomputable def permFun (n : ℕ) : ℤ := (stage (n + 1)).val[n]'(stage_index_bound n)
+noncomputable def permFun (n : ℕ) : ℤ :=
+  (stage P₀ (n + 1)).val[n]'(stage_index_bound P₀ n)
 
-lemma permFun_agrees (t i : ℕ) (hi : i < (stage t).val.length) :
-    permFun i = (stage t).val[i] := by
+lemma permFun_agrees (t i : ℕ) (hi : i < (stage P₀ t).val.length) :
+    permFun P₀ i = (stage P₀ t).val[i] := by
   by_cases ht : i + 1 ≤ t
-  · exact (stage_prefix ht).getElem (stage_index_bound i)
+  · exact (stage_prefix P₀ ht).getElem (stage_index_bound P₀ i)
   · have ht' : t ≤ i + 1 := by omega
-    exact ((stage_prefix ht').getElem hi).symm
+    exact ((stage_prefix P₀ ht').getElem hi).symm
 
-lemma permFun_injective : Function.Injective permFun := by
+lemma permFun_injective : Function.Injective (permFun P₀) := by
   intro i j h
   let t := i + j + 1
-  have hlen := stage_length t
-  have hi : i < (stage t).val.length :=
+  have hlen := stage_length P₀ t
+  have hi : i < (stage P₀ t).val.length :=
     lt_of_lt_of_le (show i < t by dsimp [t]; omega) hlen
-  have hj : j < (stage t).val.length :=
+  have hj : j < (stage P₀ t).val.length :=
     lt_of_lt_of_le (show j < t by dsimp [t]; omega) hlen
-  have hv : (stage t).val[i] = (stage t).val[j] :=
-    (permFun_agrees t i hi).symm.trans (h.trans (permFun_agrees t j hj))
-  have hidx := congrArg (fun x => (stage t).val.idxOf x) hv
-  simpa only [(stage t).property.1.idxOf_getElem] using hidx
+  have hv : (stage P₀ t).val[i] = (stage P₀ t).val[j] :=
+    (permFun_agrees P₀ t i hi).symm.trans (h.trans (permFun_agrees P₀ t j hj))
+  have hidx := congrArg (fun x => (stage P₀ t).val.idxOf x) hv
+  simpa only [(stage P₀ t).property.1.idxOf_getElem] using hidx
 
-lemma mem_stage_surj {x : ℤ} {t : ℕ} (hx : x ∈ (stage t).val) : ∃ i, permFun i = x := by
+lemma mem_stage_surj {x : ℤ} {t : ℕ} (hx : x ∈ (stage P₀ t).val) :
+    ∃ i, permFun P₀ i = x := by
   obtain ⟨i, hi, hv⟩ := List.mem_iff_getElem.mp hx
-  exact ⟨i, (permFun_agrees t i hi).trans hv⟩
+  exact ⟨i, (permFun_agrees P₀ t i hi).trans hv⟩
 
-lemma permFun_surjective : Function.Surjective permFun := by
+lemma permFun_surjective : Function.Surjective (permFun P₀) := by
   intro x
   by_cases hx : 0 ≤ x
-  · have hmem := stage_mem_succ x.toNat
+  · have hmem := stage_mem_succ P₀ x.toNat
     rw [Int.toNat_of_nonneg hx] at hmem
-    exact mem_stage_surj hmem
+    exact mem_stage_surj P₀ hmem
   · let m := (-1 - x).toNat
     have hm : (m : ℤ) = -1 - x := Int.toNat_of_nonneg (by omega)
-    have hmem := stage_refl_mem_succ m
+    have hmem := stage_refl_mem_succ P₀ m
     have hrx : refl (m : ℤ) = x := by rw [hm]; simp only [refl]; omega
     rw [hrx] at hmem
-    exact mem_stage_surj hmem
+    exact mem_stage_surj P₀ hmem
 
 /-- Two indices in order, read off at a stage long enough to contain them. -/
-lemma before_at_stage {i j : ℕ} (hij : i < j) (t : ℕ) (hj : j < (stage t).val.length) :
-    Before (stage t).val (permFun i) (permFun j) := by
-  have hi : i < (stage t).val.length := lt_trans hij hj
-  rw [permFun_agrees t i hi, permFun_agrees t j hj]
-  exact before_get (stage t).property.1 hi hj hij
+lemma before_at_stage {i j : ℕ} (hij : i < j) (t : ℕ) (hj : j < (stage P₀ t).val.length) :
+    Before (stage P₀ t).val (permFun P₀ i) (permFun P₀ j) := by
+  have hi : i < (stage P₀ t).val.length := lt_trans hij hj
+  rw [permFun_agrees P₀ t i hi, permFun_agrees P₀ t j hj]
+  exact before_get (stage P₀ t).property.1 hi hj hij
 
 lemma permFun_no_light (i j k l : ℕ) (hij : i < j) (hjk : j < k) (hkl : k < l)
-    (h₁ : permFun i + permFun k = 2 * permFun j)
-    (h₂ : permFun j + permFun l = 2 * permFun k)
-    (hb0 : 0 ≤ permFun j) (hc0 : 0 ≤ permFun k) : False := by
+    (h₁ : permFun P₀ i + permFun P₀ k = 2 * permFun P₀ j)
+    (h₂ : permFun P₀ j + permFun P₀ l = 2 * permFun P₀ k)
+    (hb0 : 0 ≤ permFun P₀ j) (hc0 : 0 ≤ permFun P₀ k) : False := by
   let t := l + 1
-  have hl : l < (stage t).val.length :=
-    lt_of_lt_of_le (show l < t by dsimp [t]; omega) (stage_length t)
-  have hk : k < (stage t).val.length := lt_trans hkl hl
-  have hj : j < (stage t).val.length := lt_trans hjk hk
-  have hab := before_at_stage hij t hj
-  have hbc := before_at_stage hjk t hk
-  have hcd := before_at_stage hkl t hl
-  exact hcd.asymm ((stage t).property.2.1 _ _ _ _ hab hbc h₁ h₂ hb0 hc0)
+  have hl : l < (stage P₀ t).val.length :=
+    lt_of_lt_of_le (show l < t by dsimp [t]; omega) (stage_length P₀ t)
+  have hk : k < (stage P₀ t).val.length := lt_trans hkl hl
+  have hj : j < (stage P₀ t).val.length := lt_trans hjk hk
+  have hab := before_at_stage P₀ hij t hj
+  have hbc := before_at_stage P₀ hjk t hk
+  have hcd := before_at_stage P₀ hkl t hl
+  exact hcd.asymm ((stage P₀ t).property.2.1 _ _ _ _ hab hbc h₁ h₂ hb0 hc0)
 
 lemma permFun_no_dark (i j k l : ℕ) (hij : i < j) (hjk : j < k) (hkl : k < l)
-    (h₁ : permFun i + permFun k = 2 * permFun j)
-    (h₂ : permFun j + permFun l = 2 * permFun k)
-    (hb0 : permFun j < 0) (hc0 : permFun k < 0) : False := by
+    (h₁ : permFun P₀ i + permFun P₀ k = 2 * permFun P₀ j)
+    (h₂ : permFun P₀ j + permFun P₀ l = 2 * permFun P₀ k)
+    (hb0 : permFun P₀ j < 0) (hc0 : permFun P₀ k < 0) : False := by
   let t := l + 1
-  have hl : l < (stage t).val.length :=
-    lt_of_lt_of_le (show l < t by dsimp [t]; omega) (stage_length t)
-  have hk : k < (stage t).val.length := lt_trans hkl hl
-  have hj : j < (stage t).val.length := lt_trans hjk hk
-  have hab := before_mirror.mpr (before_at_stage hij t hj)
-  have hbc := before_mirror.mpr (before_at_stage hjk t hk)
-  have hcd := before_at_stage hkl t hl
-  have hcl := (stage t).property.2.2.1 _ _ _ (refl (permFun l)) hab hbc
+  have hl : l < (stage P₀ t).val.length :=
+    lt_of_lt_of_le (show l < t by dsimp [t]; omega) (stage_length P₀ t)
+  have hk : k < (stage P₀ t).val.length := lt_trans hkl hl
+  have hj : j < (stage P₀ t).val.length := lt_trans hjk hk
+  have hab := before_mirror.mpr (before_at_stage P₀ hij t hj)
+  have hbc := before_mirror.mpr (before_at_stage P₀ hjk t hk)
+  have hcd := before_at_stage P₀ hkl t hl
+  have hcl := (stage P₀ t).property.2.2.1 _ _ _ (refl (permFun P₀ l)) hab hbc
     (by simp only [refl]; omega) (by simp only [refl]; omega)
     (by simp only [refl]; omega) (by simp only [refl]; omega)
   exact hcd.asymm (before_mirror.mp hcl)
+
+/-- The starting prefix stays in place: its entries are the first entries of the list. -/
+lemma permFun_start (i : ℕ) (hi : i < P₀.val.length) : permFun P₀ i = P₀.val[i] :=
+  permFun_agrees P₀ 0 i hi
+
+lemma index_of_mem_start {m : ℕ} (hm : permFun P₀ m ∈ P₀.val) : m < P₀.val.length := by
+  obtain ⟨i, hi, hv⟩ := List.mem_iff_getElem.mp hm
+  have h := permFun_injective P₀ ((permFun_start P₀ i hi).trans hv)
+  omega
+
+end Stages
 
 /-- If neither both middle terms are `≥ 0` nor both are `< 0`, exactly two terms are
 negative. -/
@@ -433,13 +451,14 @@ theorem thmA_sym :
     ∃ f : ℕ ≃ ℤ, ∀ i j k l : ℕ, i < j → j < k → k < l →
       f i + f k = 2 * f j → f j + f l = 2 * f k →
       ([f i, f j, f k, f l].filter (fun x => decide (x < 0))).length = 2 := by
-  refine ⟨Equiv.ofBijective permFun ⟨permFun_injective, permFun_surjective⟩, ?_⟩
+  let P₀ : {Q : List ℤ // SymGood Q} := ⟨[], symGood_nil⟩
+  refine ⟨Equiv.ofBijective (permFun P₀) ⟨permFun_injective P₀, permFun_surjective P₀⟩, ?_⟩
   intro i j k l hij hjk hkl h₁ h₂
   apply exactly_two_negative h₁ h₂
   constructor
   · by_contra hcon
     push Not at hcon
-    exact permFun_no_light i j k l hij hjk hkl h₁ h₂ hcon.1 hcon.2
+    exact permFun_no_light P₀ i j k l hij hjk hkl h₁ h₂ hcon.1 hcon.2
   · by_contra hcon
     push Not at hcon
-    exact permFun_no_dark i j k l hij hjk hkl h₁ h₂ hcon.1 hcon.2
+    exact permFun_no_dark P₀ i j k l hij hjk hkl h₁ h₂ hcon.1 hcon.2
