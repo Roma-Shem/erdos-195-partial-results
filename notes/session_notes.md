@@ -160,3 +160,13 @@ File: `experiments/t2_analysis.md`.
 - **Records lemma:** every record w jumps over every window (2a, 2a+R(a)] with a ≺ w, 2a < w.
 - Searches: `good_search.py` (sequential, matches the earlier ratio-2 counts exactly),
   `par_exhaust.py` (parallel exhaustive), `good_random.py` (random restarts).
+- **Published 2026-11-26:** https://github.com/Roma-Shem/erdos-195-partial-results (public,
+  Apache-2.0; local clone `repo/`). Commit by Roma-Shem (noreply email), with a Claude
+  Co-Authored-By line. The K–K #196 proof is not redistributed: `lean/verify196/assemble.py`
+  downloads it and checks its hash.
+- Ratio-5/2 exhaustive search: 1.01·10⁹ nodes, best [0,19), 30/306 subtrees hit the limit.
+  Undecided.
+- **Theorem A′ (new, Lean-verified):** a listing of ℤ whose monotone 4-APs all have exactly two
+  negative terms (shape (−(2s+t), −s, t, 2t+s)). Alternates the Theorem A step on the list and
+  its mirror x ↦ −1−x. `fc/ThmA/Sym.lean`, standard axioms. Details and the exact T2 merge
+  condition: `experiments/t2_analysis.md` §9.

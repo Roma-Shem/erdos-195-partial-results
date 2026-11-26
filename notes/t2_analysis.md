@@ -145,3 +145,53 @@ like 4AP-freeness, so finite search trees can refute it.
 - Exhaustive plain search at ratio 5/2, K = 0 (`par_exhaust.py`): 1.01·10⁹ nodes, best coverage
   [0, 19), and 30 of 306 subtrees still hit the 3·10⁷-node limit. **Not decided.** If it were
   exhausted, the scaling argument would give "ratio 5/2 + K is impossible" for ℕ.
+
+## 9. Theorem A′: only the two-negative shape is left (session 5)
+**Theorem A′ (Lean-verified, `fc/ThmA/Sym.lean`, audit `ThmA/AuditSym.lean`).** There is a
+listing of ℤ in which every monotone 4-AP has **exactly two** negative terms. Up to
+reversal, every monotone 4-AP is T2 = (−(2s+t), −s, t, 2t+s) with s ≥ 1, t ≥ 0.
+`#print axioms thmA_sym` → [propext, Classical.choice, Quot.sound].
+
+*Proof idea.* σ(x) = −1 − x swaps ℕ₀ and the negatives, maps APs to APs and keeps list order.
+It turns "≤ 1 nonnegative term" (dark) into "≤ 1 negative term" (light). Theorem A's Lean
+proof already shows that appending numbers of one sign never breaks the closure or
+compatibility invariants of the other sign (`closed_append_neg`, `compat_append_neg`). So we
+alternate the K–K extension step on the list (a block of nonnegatives) and on its mirror
+image (a block of negatives). Theorem A's single bound U splits in two:
+- the saturation bound is just max |x| over the prefix;
+- the schedule only needs **PosReady**: every negative of magnitude ≤ some listed
+  nonnegative is listed (and its mirror image for the − step).
+A + step seeded with [0, max|P|] makes the mirror PosReady. A − step seeded with the mirror of
+[−max|Q|, −1] restores PosReady. The proof is 445 lines on top of `Main.lean`, and the new
+closure lemma `extend_closed'` is `extend_closed` with PosReady in place of U.
+
+*Numerical check* (`experiments/sym_construct.py`, an independent Python implementation of the
+same alternating steps). 5 steps give 303 entries (blocks of 1, 1, 1, 5 and 295). There are
+0 monotone light APs, 0 dark ones and 0 closure violations of either kind. Exactly one
+monotone 4-AP survives: (−7, −2, 3, 8), which is T2 with s = 2, t = 3. Step 6 already exceeds
+4·10⁶ elements.
+
+### The exact condition for T2
+Write L₊ for the induced list of ℕ₀ and L₋ for the induced list of negatives. For s ≥ 1, t ≥ 0
+put X = [−(2s+t) ≺ −s] and Y = [t ≺ 2t+s]. Then the AP (−(2s+t), −s, t, 2t+s) is not
+monotone iff
+
+  X ∧ Y ⇒ t ≺ −s,    ¬X ∧ ¬Y ⇒ −s ≺ t
+
+(when X ≠ Y, the order of t and −s is free). Here X says L₋ has a *reversal* at s with excess t
+(a magnitude 2s+t > 2s listed before s). ¬Y says L₊ has a reversal at t with excess s. For
+each s only finitely many t have X, and for each t only finitely many s have ¬Y, so every
+forced relation is locally finite. A merge exists iff the forced relations (T2 ones plus the
+T1/T3 ones) never **cross**. A crossing means t ≺ −s forced and −s′ ≺ t′ forced, with
+−s ≼ −s′ in L₋ and t′ ≼ t in L₊.
+
+Theorem C applies to both halves (to L₋ after shifting magnitudes by 1), so both have
+reversals of unbounded excess. This is where any construction gets stuck:
+- **Why the alternating-block list fails.** A − block N_j is a binary-ordered saturated set,
+  and its reversal excesses t reach about max|N_j|, far beyond the largest positive listed so
+  far. X ∧ Y then forces such t before −s. That is impossible, unless 2t+s ≺ t in L₊, which in
+  turn needs 2t+s listed earlier, and so on up a chain.
+- What remains for #195 is whether T2 can be avoided *as well*. Theorem A′ shows that all
+  other shapes can be avoided together. So any proof that the answer is 4 must use T2
+  progressions. A listing with no monotone 4-AP at all must satisfy the T2 rule above,
+  together with closure for light and dark triples.

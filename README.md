@@ -1,4 +1,4 @@
-# Erdős #195: two Lean-verified partial results
+# Erdős #195: Lean-verified partial results
 
 > **Status:** research notes, **not peer-reviewed**. Every theorem below is checked by Lean 4.
 > No mathematician has reviewed the arguments yet, and novelty has only been checked against
@@ -17,6 +17,27 @@ The same question for ℕ (problem #196) was answered "yes" in September 2026, b
 (arXiv:2609.12780) and, independently and with a Lean proof, by Kohlmeyer and Kruer.
 
 ## Results
+
+### Theorem A′: only one shape of progression is left
+
+```lean
+theorem thmA_sym :
+    ∃ f : ℕ ≃ ℤ, ∀ i j k l : ℕ, i < j → j < k → k < l →
+      f i + f k = 2 * f j → f j + f l = 2 * f k →
+      ([f i, f j, f k, f l].filter (fun x => decide (x < 0))).length = 2
+```
+
+There is a listing of ℤ in which every monotone 4-AP has **exactly two** negative terms. Up to
+reversal, such a progression is (−(2s+t), −s, t, 2t+s) with s ≥ 1 and t ≥ 0. All other sign
+patterns can be avoided at the same time, so any proof that the answer to #195 is 4 has to
+use progressions of this one shape.
+
+*Idea.* The map x ↦ −1 − x swaps the nonnegative and the negative integers, sends APs to APs
+and keeps the list order. Theorem A's proof shows that appending numbers of one sign never
+breaks the invariants that protect the other sign. So the construction alternates Theorem A's
+extension step on the list (a block of nonnegatives) and on its mirror image (a block of
+negatives). Theorem A's single bound splits into a saturation bound and a weaker schedule.
+File: [`lean/ThmA/Sym.lean`](lean/ThmA/Sym.lean) (it builds on Theorem A's files).
 
 ### Theorem A: every monotone 4-AP can be forced to use at least two negative numbers
 
@@ -78,8 +99,8 @@ header and footer from this folder.
 
 ### Axioms
 
-`#print axioms` reports only `[propext, Classical.choice, Quot.sound]` for `thmA`, `thmA'`,
-`thmC_nat`, `thmC_int` and `erdos196_official_form`. The kernel search `LagC.search_ok` uses
+`#print axioms` reports only `[propext, Classical.choice, Quot.sound]` for `thmA_sym`, `thmA`,
+`thmA'`, `thmC_nat`, `thmC_int` and `erdos196_official_form`. The kernel search `LagC.search_ok` uses
 only `[propext, Quot.sound]`. No `sorry`, no `native_decide`. See
 [`lean/ThmA/Audit.lean`](lean/ThmA/Audit.lean) and [`lean/ThmA/AuditC.lean`](lean/ThmA/AuditC.lean).
 
@@ -110,6 +131,7 @@ Then, from `fc/`:
 lake build ThmA
 lake env lean ThmA/Audit.lean
 lake env lean ThmA/AuditC.lean
+lake env lean ThmA/AuditSym.lean
 
 python <this repo>/lean/verify196/assemble.py Verify196_standalone.lean
 lake env lean Verify196_standalone.lean
@@ -120,10 +142,21 @@ The #196 check imports all of Mathlib and took about 8 minutes on a 16-core lapt
 
 ## What is still open
 
-The progressions with two negative terms. `notes/t2_analysis.md` shows that if the negative
-numbers are listed in order of size, the statement "every monotone 4-AP has at least three
-negative terms" is equivalent to a single condition on listings of ℕ that can be checked one
-step at a time:
+After Theorem A′, only the shape (−(2s+t), −s, t, 2t+s) is left. Write L₊ and L₋ for the
+orders induced on the nonnegatives and on the negatives. Put X = [−(2s+t) comes before −s] and
+Y = [t comes before 2t+s]. This progression is not monotone if and only if
+
+> X and Y ⇒ t comes before −s,  and  (not X) and (not Y) ⇒ −s comes before t.
+
+X is a "reversal" in L₋ (a number of magnitude 2s+t > 2s listed before −s), and "not Y" is a
+reversal in L₊. By Theorem C, both halves must have reversals of unbounded size. In the
+Theorem A′ listing, the reversals inside each block of negatives force some positive numbers
+too early. In the first 303 entries, exactly one monotone 4-AP survives: (−7, −2, 3, 8).
+See `notes/t2_analysis.md`, section 9.
+
+An earlier reduction (section 8) treats the case where the negative numbers are listed in
+order of size. There, "every monotone 4-AP has at least three negative terms" is equivalent to
+a single condition on listings of ℕ that can be checked one step at a time:
 
 > there is a listing of ℕ₀ without monotone 4-APs such that, for every a and every
 > 1 ≤ u ≤ R(a), the terms a, 2a+u, 3a+2u do **not** appear in this order,
@@ -137,10 +170,11 @@ Computer searches have found neither a contradiction nor such a listing.
 | path | contents |
 |---|---|
 | `lean/ThmA/Bits.lean`, `Main.lean` | Theorem A |
+| `lean/ThmA/Sym.lean` | Theorem A′ |
 | `lean/ThmA/LagC.lean` | Theorem C |
-| `lean/ThmA/Audit.lean`, `AuditC.lean` | exact statements and axiom audits |
+| `lean/ThmA/Audit.lean`, `AuditC.lean`, `AuditSym.lean` | exact statements and axiom audits |
 | `lean/verify196/` | #196 proof check (header, footer, download-and-assemble script) |
-| `experiments/` | Python: the K–K and Ho constructions, a numerical check of Theorem A, lag and "good listing" searches |
+| `experiments/` | Python: the K–K and Ho constructions, numerical checks of Theorems A and A′, lag and "good listing" searches |
 | `notes/` | working notes: merge criterion, Theorem A proof, two-negative analysis, session log |
 
 ## How this was made
