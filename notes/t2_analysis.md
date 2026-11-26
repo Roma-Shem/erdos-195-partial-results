@@ -241,3 +241,49 @@ consequences (not proofs):
 - In the Theorem A′ construction, the preferences at non-branching nodes are forced by
   compatibility. So the order of t and 2t+s inside a block is not free, and the rule fails
   (example (−7, −2, 3, 8)).
+
+## 11. Attacking the last shape: three findings (session 5, continued)
+
+### 11.1 Folded listings
+A listing is *folded* if each x is listed right next to −1−x. Every 4-AP then becomes a
+pattern in a single list L of ℕ₀ (in v-coordinates). L must avoid monotone copies of
+(a, a+d, a+2d, a+3d), (y, x, 2x+y+1, 3x+2y+2) and (2p+t+1, p, t, 2t+p+1).
+`folded_search.py` runs an exhaustive search under the lag bound v(y) ≤ c·v(t) for every y
+listed before t:
+- c = 2: the tree dies at coverage 3 (30 nodes).
+- c = 3: the tree dies at coverage 5 (25,074 nodes).
+- c = 4 and c = 5: coverage 10, not exhausted after 2·10⁶ nodes.
+This is consistent with Lopez et al.'s SAT result that lag ratio ≤ 9/2 is impossible for any
+listing of ℤ, and it adds nothing new.
+
+### 11.2 Opposite preferences remove the last shape inside a block
+**Lemma (proof below, not yet in Lean).** Let e be a preference. In any list of a finite
+set S ⊂ ℤ whose nonnegatives appear in the binary order of e and whose negatives appear in
+the binary order of ¬e, **no 4-AP is monotone, however the two signs are merged.**
+*Proof.* Let (a, b, c, d) be an AP with difference D = 2^k·odd. Every consecutive pair splits
+at the same level k. Moreover a ≡ c (mod 2^(k+1)), so the pairs (a, b) and (c, d) split at the
+same node η = (k, a mod 2^k), with a and c on the same side (bit β), and b and d on the other.
+- Consecutive same-sign pairs (a,b), (b,c) are ordered oppositely (`binary_no_three`). So a
+  monotone AP needs a sign change between every two consecutive pairs, which leaves only the
+  pattern (−, −, +, +) or its reverse.
+- For that pattern: a ≺ b iff β = ¬e(η), and c ≺ d iff β = e(η). Exactly one of the two holds,
+  so the progression is not monotone. ∎
+Checked numerically on [−40, 39] for 20 random (e, merge) pairs: 0 monotone 4-APs.
+
+So a construction whose two halves use *opposite* preferences (in ℤ-coordinates) at every
+shared node would never have to fix the last shape by merging.
+
+### 11.3 Why the Theorem A′ construction cannot get opposite preferences everywhere
+In ℤ-coordinates, the two halves of the Theorem A′ list end up with these preferences at
+the 302 branching nodes of the 303-entry prefix:
+- **256 opposite.** These are "fresh" nodes, where both branches received their first
+  elements in the same block. Both halves' adapt rule gives the empty-class default, and the
+  mirror map turns that into opposite preferences.
+- **46 same.** These are nodes where one branch already held elements before the node
+  branched. K–K's rules force every side to prefer the branch *without* old elements (adapt,
+  then the nextPreference flip). Since both halves see the same old elements, they prefer the
+  same branch.
+The surviving progression (−7, −2, 3, 8) has difference 5, so it sits at the parity node
+(0, 0), a "same" node. Every node at a deep enough level eventually becomes "same", because a
+small x is always listed long before x + 2^k. So inside K–K-type constructions the last shape
+has to be handled by the order in which the two signs are merged, which is the rule of §9.

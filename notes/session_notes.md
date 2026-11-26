@@ -174,3 +174,8 @@ File: `experiments/t2_analysis.md`.
   two negative terms and all terms of absolute value > K. Start the A′ construction from
   [−(K+1), K] in a binary order. Implies Thompson's main theorem (arXiv:2609.13350).
   `fc/ThmA/SymK.lean`. Notes: `experiments/t2_analysis.md` §10 (rules A/B/C, mutual rescue).
+- Attack on the last shape (no new theorem): folded listings die at lag ratio 3 (search).
+  Lemma: positives sorted by a binary order e and negatives by ¬e give no monotone 4-AP for
+  ANY merge. Diagnosis: in the A′ construction, 256 of 302 branching nodes get opposite
+  preferences in the two halves and 46 get the same, including the parity node of the
+  surviving (−7, −2, 3, 8). `experiments/t2_analysis.md` §11.
